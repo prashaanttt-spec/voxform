@@ -1,0 +1,12 @@
+{
+  "name": "bolform",
+  "version": "1.0.0",
+  "description": "Voice-first accessible form filler powered by Web Speech API and Gemini",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
+  }
+}

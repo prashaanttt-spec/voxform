@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+  <title>BolForm — Voice-First Form Filler</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <h1>BolForm</h1>
+    <p class="subtitle">Speak naturally in English or Hindi to fill out this form.</p>
+  </header>
+
+  <main id="main-content" class="container">
+    <section aria-labelledby="voice-heading" class="card">
+      <h2 id="voice-heading">Voice or Text Input</h2>
+
+      <fieldset class="lang-fieldset">
+        <legend>Speech Language</legend>
+        <div class="lang-options">
+          <label class="radio-label">
+            <input type="radio" name="speech-lang" value="en-IN" checked>
+            <span>English (en-IN)</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="speech-lang" value="hi-IN">
+            <span>Hindi (hi-IN)</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="voice-controls">
+        <button id="speak-btn" type="button" class="btn btn-primary" aria-pressed="false">
+          Speak
+        </button>
+      </div>
+
+      <p id="speech-fallback" class="fallback-notice" hidden></p>
+
+      <div class="input-group">
+        <label for="transcript-input">Or type what you want to say</label>
+        <textarea
+          id="transcript-input"
+          rows="3"
+          maxlength="500"
+          placeholder="e.g. My name is Rahul, I am 19, I live in Durg, my phone is 9876543210."
+        ></textarea>
+        <button id="extract-btn" type="button" class="btn btn-secondary">
+          Extract
+        </button>
+      </div>
+
+      <div id="status-region" class="status-region" aria-live="polite" role="status"></div>
+    </section>
+
+    <section aria-labelledby="form-heading" class="card">
+      <h2 id="form-heading">Registration Form</h2>
+      <form id="registration-form" novalidate>
+        <fieldset>
+          <legend>Applicant Details</legend>
+
+          <div class="form-field">
+            <label for="fullName">Full name</label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name">
+            <p id="fullName-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="age">Age</label>
+            <input id="age" name="age" type="number" min="18" max="119" inputmode="numeric">
+            <p id="age-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" autocomplete="address-level2">
+            <p id="city-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="phone">Phone (10-digit Indian mobile)</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
+            <p id="phone-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email">
+            <p id="email-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="course">Course</label>
+            <input id="course" name="course" type="text">
+            <p id="course-error" class="field-error" hidden></p>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Confirm &amp; Submit</button>
+          <button id="reset-btn" type="reset" class="btn btn-secondary">Clear Form</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>BolForm &mdash; Voice-first accessible form filling.</p>
+  </footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

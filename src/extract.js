@@ -1,0 +1,19 @@
+/**
+ * Sends a transcript to the Netlify extract function and returns parsed fields.
+ * @param {string} transcript
+ * @returns {Promise<Record<string, string|number|null>>}
+ */
+export async function extractFields(transcript) {
+  const response = await fetch('/.netlify/functions/extract', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ transcript })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.fields) {
+    throw new Error(data.error || 'Could not extract form fields.');
+  }
+
+  return data.fields;
+}
