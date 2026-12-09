@@ -129,8 +129,7 @@ function fillForm(fields) {
       input.value = String(value);
       input.style.animationDelay = `${delayIndex * 70}ms`;
       input.classList.remove('is-autofilled');
-      void input.offsetWidth;
-      input.classList.add('is-autofilled');
+      requestAnimationFrame(() => input.classList.add('is-autofilled'));
       delayIndex += 1;
     }
   }
@@ -253,20 +252,21 @@ form.addEventListener('reset', () => {
   setStatus('Form cleared.');
 });
 
-const emailInput = document.getElementById('email');
-emailInput.addEventListener('blur', () => {
-  const normalized = normalizeSpokenEmail(emailInput.value);
-  if (normalized) {
-    emailInput.value = normalized;
-    updateProgress();
-  }
-});
+/**
+ * Attaches a blur listener that normalizes an input value when valid.
+ * @param {string} id
+ * @param {(val: string) => string|null} normalizer
+ */
+function attachBlurNormalizer(id, normalizer) {
+  const input = document.getElementById(id);
+  input.addEventListener('blur', () => {
+    const normalized = normalizer(input.value);
+    if (normalized) {
+      input.value = normalized;
+      updateProgress();
+    }
+  });
+}
 
-const phoneInput = document.getElementById('phone');
-phoneInput.addEventListener('blur', () => {
-  const normalized = normalizeSpokenPhone(phoneInput.value);
-  if (normalized) {
-    phoneInput.value = normalized;
-    updateProgress();
-  }
-});
+attachBlurNormalizer('email', normalizeSpokenEmail);
+attachBlurNormalizer('phone', normalizeSpokenPhone);

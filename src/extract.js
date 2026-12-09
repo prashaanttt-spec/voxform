@@ -7,6 +7,7 @@ export async function extractFields(transcript) {
   const response = await fetch('/.netlify/functions/extract', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(15000),
     body: JSON.stringify({ transcript })
   });
 
