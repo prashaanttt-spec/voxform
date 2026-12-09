@@ -71,6 +71,46 @@ describe('netlify/functions/extract', () => {
     expect(res.statusCode).toBe(502);
   });
 
+  it('falls back to a valid Gemini model when the configured model is unavailable', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn()
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 404,
+          text: async () => 'Model gemini-4-hydrogen not found'
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            candidates: [{
+              content: {
+                parts: [{
+                  text: JSON.stringify({
+                    fullName: 'Priya Verma',
+                    age: 20,
+                    city: 'Raipur',
+                    phone: '9876501234',
+                    email: 'priya@outlook.com',
+                    course: 'BCA'
+                  })
+                }]
+              }
+            }]
+          })
+        })
+    );
+
+    const res = await handler({
+      httpMethod: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ transcript: 'Hindi sample' })
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).fields.fullName).toBe('Priya Verma');
+  });
+
   it('returns sanitized extracted fields on valid Gemini response', async () => {
     vi.stubGlobal(
       'fetch',

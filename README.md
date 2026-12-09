@@ -23,7 +23,7 @@ Traditional web forms force people into rigid boxes, repetitive tabbing, and tin
 
 - **Frontend**: Vanilla HTML5, CSS3, and ES Modules (zero frontend frameworks)
 - **Backend**: Netlify Functions (Node.js `fetch` to Gemini REST API, no SDK)
-- **AI & Tooling**: Built with Google Antigravity and the Gemini API (`gemini-3.5-flash-lite` default, `responseMimeType: application/json` + `responseSchema`)
+- **AI & Tooling**: Built with Google Antigravity and the Gemini API (`gemini-2.5-flash` default, `responseMimeType: application/json` + `responseSchema`)
 - **Testing**: Vitest (sole dev dependency)
 
 ## Environment Variables
@@ -31,7 +31,7 @@ Traditional web forms force people into rigid boxes, repetitive tabbing, and tin
 Create a `.env` file (or set these in Netlify):
 
 - `GEMINI_API_KEY`: Your Google Gemini API key (required)
-- `GEMINI_MODEL`: Gemini model name (optional, defaults to `gemini-3.5-flash-lite`)
+- `GEMINI_MODEL`: Gemini model name (optional, defaults to `gemini-2.5-flash`)
 
 ## Running Locally
 
@@ -58,7 +58,7 @@ npm test
 3. Netlify will automatically detect `netlify.toml` (publish directory `.`, functions directory `netlify/functions`).
 4. In **Site configuration -> Environment variables**, add:
    - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (e.g. `gemini-3.5-flash-lite`)
+   - `GEMINI_MODEL` (e.g. `gemini-2.5-flash`)
 5. Deploy the site.
 
 ## Accessibility

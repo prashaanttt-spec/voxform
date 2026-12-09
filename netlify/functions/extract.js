@@ -1,5 +1,5 @@
 const MAX_TRANSCRIPT_LENGTH = 500;
-const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 
 const RESPONSE_HEADERS = {
   'Content-Type': 'application/json',
@@ -62,14 +62,28 @@ function sanitizeFields(raw) {
   let age = null;
   if (typeof raw.age === 'number' && Number.isFinite(raw.age)) {
     age = Math.trunc(raw.age);
+  } else if (typeof raw.age === 'string' && /^\d+$/.test(raw.age.trim())) {
+    age = Number.parseInt(raw.age.trim(), 10);
   }
+
+  const normalizePhone = (value) => {
+    if (typeof value !== 'string') return null;
+    const digits = value.replace(/[^0-9]/g, '').replace(/^91(?=[6-9]\d{9}$)/, '').replace(/^0/, '');
+    return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+  };
+
+  const normalizeEmail = (value) => {
+    if (typeof value !== 'string') return null;
+    const email = value.trim().toLowerCase().replace(/\s+/g, '').replace(/[,;]$/, '');
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+  };
 
   return {
     fullName: cleanString(raw.fullName),
     age,
     city: cleanString(raw.city),
-    phone: cleanString(raw.phone),
-    email: cleanString(raw.email),
+    phone: normalizePhone(raw.phone),
+    email: normalizeEmail(raw.email),
     course: cleanString(raw.course)
   };
 }
@@ -115,38 +129,55 @@ export async function handler(event) {
     return jsonResponse(500, { error: 'Server configuration error.' });
   }
 
-  const model = (process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const configuredModel = (process.env.GEMINI_MODEL || '').trim();
+  const models = [...new Set([configuredModel, DEFAULT_GEMINI_MODEL, 'gemini-2.0-flash'].filter(Boolean))];
 
   try {
-    const geminiResponse = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }]
-        },
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: `Transcript: ${transcript}` }]
-          }
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
-          temperature: 0
-        }
-      })
-    });
+    let geminiResponse = null;
+    let geminiData = null;
+    let lastErrorBody = '';
 
-    if (!geminiResponse.ok) {
-      const errorBody = await geminiResponse.text().catch(() => '');
-      console.error('Gemini API error:', geminiResponse.status, errorBody);
-      return jsonResponse(502, { error: 'Failed to process transcript.' });
+    for (const model of models) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      geminiResponse = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }]
+          },
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: `Transcript: ${transcript}` }]
+            }
+          ],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: RESPONSE_SCHEMA,
+            temperature: 0
+          }
+        })
+      });
+
+      if (geminiResponse.ok) {
+        geminiData = await geminiResponse.json();
+        break;
+      }
+
+      lastErrorBody = await geminiResponse.text().catch(() => '');
+      const modelUnavailable = /model|not found|not supported|invalid/i.test(lastErrorBody);
+      if (!modelUnavailable || geminiResponse.status >= 500) {
+        console.error('Gemini API error:', geminiResponse.status, lastErrorBody);
+        return jsonResponse(502, { error: 'Failed to process transcript.' });
+      }
+      console.warn(`Gemini model unavailable, trying fallback: ${model}`);
     }
 
-    const geminiData = await geminiResponse.json();
+    if (!geminiResponse?.ok || !geminiData) {
+      console.error('All Gemini models unavailable:', lastErrorBody);
+      return jsonResponse(502, { error: 'Failed to process transcript.' });
+    }
     const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (typeof rawText !== 'string') {
       console.error('Gemini response missing text part:', JSON.stringify(geminiData));
@@ -155,7 +186,8 @@ export async function handler(event) {
 
     let parsed;
     try {
-      parsed = JSON.parse(rawText);
+      const jsonText = rawText.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+      parsed = JSON.parse(jsonText);
     } catch (parseErr) {
       console.error('Gemini JSON parse error:', parseErr.message, 'Raw text:', rawText);
       return jsonResponse(502, { error: 'Failed to process transcript.' });
