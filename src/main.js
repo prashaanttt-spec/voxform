@@ -3,6 +3,7 @@ import { extractFields } from './extract.js';
 import { validateForm } from './validate.js';
 import { buildConfirmationSentence } from './confirm.js';
 import { normalizeSpokenEmail } from './normalizeEmail.js';
+import { normalizeSpokenPhone } from './normalizePhone.js';
 
 const FIELD_IDS = ['fullName', 'age', 'city', 'phone', 'email', 'course'];
 
@@ -119,6 +120,9 @@ function fillForm(fields) {
     let value = fields[id];
     if (id === 'email' && typeof value === 'string') {
       value = normalizeSpokenEmail(value) ?? value.trim();
+    }
+    if (id === 'phone' && typeof value === 'string') {
+      value = normalizeSpokenPhone(value) ?? value.trim();
     }
     if (value !== null && value !== undefined && value !== '') {
       const input = document.getElementById(id);
@@ -254,6 +258,15 @@ emailInput.addEventListener('blur', () => {
   const normalized = normalizeSpokenEmail(emailInput.value);
   if (normalized) {
     emailInput.value = normalized;
+    updateProgress();
+  }
+});
+
+const phoneInput = document.getElementById('phone');
+phoneInput.addEventListener('blur', () => {
+  const normalized = normalizeSpokenPhone(phoneInput.value);
+  if (normalized) {
+    phoneInput.value = normalized;
     updateProgress();
   }
 });

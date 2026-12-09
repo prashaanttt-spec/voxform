@@ -1,19 +1,19 @@
-# Vaani
+# VoxForm
 
 Made by Prashant Singh Mandal
 
-**Speak. We fill.** — Voice-first, accessible form filler that turns natural English or Hindi speech into structured form entries.
+**Talk to your forms.** — Voice-first, accessible form filler that turns natural English or Hindi speech into structured form entries.
 
 Challenge 3: Human-AI Interaction
 
-## Why Vaani?
+## Why VoxForm?
 
-Traditional web forms force people into rigid boxes, repetitive tabbing, and tiny mobile keyboards—creating real barriers for users who find typing difficult, prefer speaking in Hindi, or rely on screen readers. Vaani rethinks this interaction with a voice-first, accessibility-first conversational UI: you speak one natural sentence, the app extracts the structured fields, fills the form automatically, reads the result back aloud, and lets you confirm or correct any field by voice or keyboard.
+Traditional web forms force people into rigid boxes, repetitive tabbing, and tiny mobile keyboards—creating real barriers for users who find typing difficult, prefer speaking in Hindi, or rely on screen readers. VoxForm rethinks this interaction with a voice-first, accessibility-first conversational UI: you speak one natural sentence, the app extracts the structured fields, fills the form automatically, reads the result back aloud, and lets you confirm or correct any field by voice or keyboard.
 
 ## Features
 
 - **Voice-First Input**: Speak naturally in English (`en-IN`) or Hindi (`hi-IN`) using the Web Speech API.
-- **Spoken Email Normalization**: Automatically converts spoken email phrases in English and Hindi (such as `"rahul at the rate gmail dot com"` or `"राहुल एट जीमेल डॉट कॉम"`) into clean `name@domain.com` addresses both in the Gemini prompt and client-side via `normalizeSpokenEmail` (after extraction and on input blur).
+- **Spoken Email & Phone Normalization**: Automatically converts spoken email phrases in English and Hindi (such as `"rahul at the rate gmail dot com"` or `"राहुल एट जीमेल डॉट कॉम"`) into clean `name@domain.com` addresses via `normalizeSpokenEmail`, and converts spoken digits (`"nine eight seven..."` / `"नौ आठ सात..."`) into 10-digit Indian mobile numbers via `normalizeSpokenPhone` (after extraction and on input blur).
 - **Full Keyboard & Typing Parity**: Type or paste natural text into the fallback box and click **Extract**—every voice feature has a non-voice alternative.
 - **Spoken Confirmation**: Reads back the filled fields using `speechSynthesis` so users can verify without scanning the screen.
 - **Accessible by Design**: Semantic HTML, `aria-live="polite"` status announcements, `aria-invalid` / `aria-describedby` error wiring, 44px+ touch targets, 3px focus outlines, `prefers-reduced-motion`, and `prefers-color-scheme` (midnight-and-gold dark theme + ivory-and-gold light theme).

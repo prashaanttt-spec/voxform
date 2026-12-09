@@ -10,8 +10,13 @@ export async function extractFields(transcript) {
     body: JSON.stringify({ transcript })
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch((err) => {
+    console.error('Failed to parse extract response JSON:', err.message, 'Status:', response.status);
+    return {};
+  });
+
   if (!response.ok || !data.fields) {
+    console.error('Extract endpoint error:', response.status, data.error || 'Missing fields');
     throw new Error(data.error || 'Could not extract form fields.');
   }
 
