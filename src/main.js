@@ -2,6 +2,7 @@ import { isSpeechSupported, startListening, stopListening, speak } from './speec
 import { extractFields } from './extract.js';
 import { validateForm } from './validate.js';
 import { buildConfirmationSentence } from './confirm.js';
+import { normalizeSpokenEmail } from './normalizeEmail.js';
 
 const FIELD_IDS = ['fullName', 'age', 'city', 'phone', 'email', 'course'];
 
@@ -86,10 +87,16 @@ function showFieldErrors(errors) {
  */
 function fillForm(fields) {
   for (const id of FIELD_IDS) {
-    const value = fields[id];
+    let value = fields[id];
+    if (id === 'email' && typeof value === 'string') {
+      value = normalizeSpokenEmail(value) ?? value.trim();
+    }
     if (value !== null && value !== undefined && value !== '') {
       const input = document.getElementById(id);
       input.value = String(value);
+      input.classList.remove('is-autofilled');
+      void input.offsetWidth;
+      input.classList.add('is-autofilled');
     }
   }
 }
@@ -192,4 +199,12 @@ form.addEventListener('submit', (event) => {
 form.addEventListener('reset', () => {
   clearFieldErrors();
   setStatus('Form cleared.');
+});
+
+const emailInput = document.getElementById('email');
+emailInput.addEventListener('blur', () => {
+  const normalized = normalizeSpokenEmail(emailInput.value);
+  if (normalized) {
+    emailInput.value = normalized;
+  }
 });
