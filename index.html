@@ -5,44 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Prashant Singh Mandal">
   <meta name="description" content="Vaani — Speak. We fill. Voice-first accessible form filler in English and Hindi.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
   <title>Vaani — Speak. We fill.</title>
+  <link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="grain-overlay" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <header class="site-header">
-    <h1>Vaani</h1>
-    <p class="subtitle">Speak. We fill.</p>
-    <div class="title-divider" aria-hidden="true"></div>
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-title-group">
+        <h1>
+          <span class="brand-en">Vaani</span>
+          <span class="brand-hi" lang="hi" aria-hidden="true">वाणी</span>
+        </h1>
+        <div id="sound-wave" class="sound-wave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="tagline">Speak. We fill.</p>
+      <p class="subtitle">Say your details once, in Hindi or English. Vaani fills the whole form and reads it back to you.</p>
+    </div>
   </header>
 
-  <main id="main-content" class="container">
-    <section aria-labelledby="voice-heading" class="card">
-      <h2 id="voice-heading">Voice or Text Input</h2>
+  <main id="main-content" class="editorial-grid">
+    <section aria-labelledby="voice-heading" class="card voice-panel">
+      <h2 id="voice-heading">Voice &amp; Transcript</h2>
 
       <fieldset class="lang-fieldset">
         <legend>Speech Language</legend>
-        <div class="lang-options">
-          <label class="radio-label">
+        <div class="pill-toggle">
+          <label class="pill-option">
             <input type="radio" name="speech-lang" value="en-IN" checked>
-            <span>English (en-IN)</span>
+            <span>English</span>
           </label>
-          <label class="radio-label">
+          <label class="pill-option">
             <input type="radio" name="speech-lang" value="hi-IN">
-            <span>Hindi (hi-IN)</span>
+            <span lang="hi">हिन्दी</span>
           </label>
         </div>
       </fieldset>
 
-      <div class="voice-controls">
-        <button id="speak-btn" type="button" class="btn btn-primary" aria-pressed="false">
-          Speak
+      <div class="mic-stage">
+        <button id="speak-btn" type="button" class="mic-btn" aria-pressed="false">
+          <svg class="mic-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+            <path d="M5 10a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+          <span id="speak-label" class="mic-label">Tap to speak</span>
         </button>
       </div>
 
       <p id="speech-fallback" class="fallback-notice" hidden></p>
+
+      <div class="chips-group">
+        <p class="chips-label">Try saying</p>
+        <div class="chips-list">
+          <button type="button" class="chip-btn" data-sample="My name is Rahul Sharma, I am 21, I live in Durg, my phone is 9876543210, email is rahul at gmail dot com, course B.Tech.">
+            English sample
+          </button>
+          <button type="button" class="chip-btn" data-sample="मेरा नाम प्रिया वर्मा है, उम्र 20 साल, मैं रायपुर में रहती हूँ, फोन 9876501234, ईमेल priya at outlook dot com, कोर्स BCA">
+            Hindi sample
+          </button>
+        </div>
+      </div>
 
       <div class="input-group">
         <label for="transcript-input">Or type what you want to say</label>
@@ -52,53 +84,105 @@
           maxlength="500"
           placeholder="e.g. My name is Rahul, I am 19, I live in Durg, my phone is 9876543210."
         ></textarea>
-        <button id="extract-btn" type="button" class="btn btn-secondary">
+        <button id="extract-btn" type="button" class="btn btn-primary">
           Extract
         </button>
+      </div>
+
+      <div class="live-transcript-card">
+        <p class="live-transcript-title">Live Transcript</p>
+        <p id="live-transcript" class="live-transcript-text">Waiting for speech or text…</p>
       </div>
 
       <div id="status-region" class="status-region" aria-live="polite" role="status"></div>
     </section>
 
-    <section aria-labelledby="form-heading" class="card">
-      <h2 id="form-heading">Registration Form</h2>
+    <section aria-labelledby="form-heading" class="card form-panel">
+      <div class="form-header">
+        <h2 id="form-heading">Registration Form</h2>
+        <div class="progress-wrap">
+          <span id="progress-text" class="progress-text">0 of 6 fields filled</span>
+          <div
+            id="form-progress"
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="6"
+            aria-valuenow="0"
+            aria-label="Form completion progress"
+          >
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
       <form id="registration-form" novalidate>
         <fieldset>
           <legend>Applicant Details</legend>
 
           <div class="form-field">
             <label for="fullName">Full name</label>
-            <input id="fullName" name="fullName" type="text" autocomplete="name">
+            <div class="input-wrap">
+              <input id="fullName" name="fullName" type="text" autocomplete="name">
+              <svg class="check-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 10 8 14 16 6"></polyline>
+              </svg>
+            </div>
             <p id="fullName-error" class="field-error" hidden></p>
           </div>
 
           <div class="form-field">
             <label for="age">Age</label>
-            <input id="age" name="age" type="number" min="18" max="119" inputmode="numeric">
+            <div class="input-wrap">
+              <input id="age" name="age" type="number" min="18" max="119" inputmode="numeric">
+              <svg class="check-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 10 8 14 16 6"></polyline>
+              </svg>
+            </div>
             <p id="age-error" class="field-error" hidden></p>
           </div>
 
           <div class="form-field">
             <label for="city">City</label>
-            <input id="city" name="city" type="text" autocomplete="address-level2">
+            <div class="input-wrap">
+              <input id="city" name="city" type="text" autocomplete="address-level2">
+              <svg class="check-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 10 8 14 16 6"></polyline>
+              </svg>
+            </div>
             <p id="city-error" class="field-error" hidden></p>
           </div>
 
           <div class="form-field">
             <label for="phone">Phone (10-digit Indian mobile)</label>
-            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
+            <div class="input-wrap">
+              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
+              <svg class="check-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 10 8 14 16 6"></polyline>
+              </svg>
+            </div>
             <p id="phone-error" class="field-error" hidden></p>
           </div>
 
           <div class="form-field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email">
+            <div class="input-wrap">
+              <input id="email" name="email" type="email" autocomplete="email">
+              <svg class="check-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 10 8 14 16 6"></polyline>
+              </svg>
+            </div>
             <p id="email-error" class="field-error" hidden></p>
           </div>
 
           <div class="form-field">
             <label for="course">Course</label>
-            <input id="course" name="course" type="text">
+            <div class="input-wrap">
+              <input id="course" name="course" type="text">
+              <svg class="check-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 10 8 14 16 6"></polyline>
+              </svg>
+            </div>
             <p id="course-error" class="field-error" hidden></p>
           </div>
         </fieldset>
@@ -112,7 +196,8 @@
   </main>
 
   <footer class="site-footer">
-    <p>Designed &amp; built by <span class="author-accent">Prashant Singh Mandal</span></p>
+    <div class="footer-rule" aria-hidden="true"></div>
+    <p>Designed &amp; built by <strong>Prashant Singh Mandal</strong></p>
   </footer>
 
   <script type="module" src="src/main.js"></script>

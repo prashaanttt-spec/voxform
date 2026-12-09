@@ -7,11 +7,17 @@ import { normalizeSpokenEmail } from './normalizeEmail.js';
 const FIELD_IDS = ['fullName', 'age', 'city', 'phone', 'email', 'course'];
 
 const speakBtn = document.getElementById('speak-btn');
+const speakLabel = document.getElementById('speak-label');
+const soundWave = document.getElementById('sound-wave');
 const extractBtn = document.getElementById('extract-btn');
 const transcriptInput = document.getElementById('transcript-input');
+const liveTranscript = document.getElementById('live-transcript');
 const statusRegion = document.getElementById('status-region');
 const fallbackNotice = document.getElementById('speech-fallback');
 const form = document.getElementById('registration-form');
+const progressBar = document.getElementById('form-progress');
+const progressFill = document.getElementById('progress-fill');
+const progressText = document.getElementById('progress-text');
 
 let isListening = false;
 
@@ -33,13 +39,34 @@ function getSelectedLang() {
 }
 
 /**
- * Updates the Speak button UI state.
+ * Updates the Speak button and hero sound-wave UI state.
  * @param {boolean} listening
  */
 function setListeningState(listening) {
   isListening = listening;
   speakBtn.setAttribute('aria-pressed', String(listening));
-  speakBtn.textContent = listening ? 'Stop' : 'Speak';
+  speakLabel.textContent = listening ? 'Listening… tap to stop' : 'Tap to speak';
+  soundWave.classList.toggle('is-listening', listening);
+}
+
+/**
+ * Updates the form completion progressbar and valid field checkmarks.
+ */
+function updateProgress() {
+  let filled = 0;
+  for (const id of FIELD_IDS) {
+    const input = document.getElementById(id);
+    const fieldWrap = input.closest('.form-field');
+    const hasValue = input.value.trim().length > 0;
+    const isInvalid = input.getAttribute('aria-invalid') === 'true';
+    if (hasValue) filled += 1;
+    if (fieldWrap) {
+      fieldWrap.classList.toggle('is-valid', hasValue && !isInvalid);
+    }
+  }
+  progressBar.setAttribute('aria-valuenow', String(filled));
+  progressText.textContent = `${filled} of ${FIELD_IDS.length} fields filled`;
+  progressFill.style.width = `${(filled / FIELD_IDS.length) * 100}%`;
 }
 
 /**
@@ -76,16 +103,18 @@ function showFieldErrors(errors) {
     if (!firstInvalid) firstInvalid = input;
   }
 
+  updateProgress();
   if (firstInvalid) {
     firstInvalid.focus();
   }
 }
 
 /**
- * Populates non-null extracted fields into the form.
+ * Populates non-null extracted fields into the form with a staggered highlight.
  * @param {Record<string, string|number|null>} fields
  */
 function fillForm(fields) {
+  let delayIndex = 0;
   for (const id of FIELD_IDS) {
     let value = fields[id];
     if (id === 'email' && typeof value === 'string') {
@@ -94,11 +123,14 @@ function fillForm(fields) {
     if (value !== null && value !== undefined && value !== '') {
       const input = document.getElementById(id);
       input.value = String(value);
+      input.style.animationDelay = `${delayIndex * 70}ms`;
       input.classList.remove('is-autofilled');
       void input.offsetWidth;
       input.classList.add('is-autofilled');
+      delayIndex += 1;
     }
   }
+  updateProgress();
 }
 
 /**
@@ -124,6 +156,7 @@ async function handleTranscript(transcript) {
     return;
   }
 
+  liveTranscript.textContent = trimmed;
   setStatus('Processing...');
   extractBtn.disabled = true;
 
@@ -177,9 +210,22 @@ speakBtn.addEventListener('click', () => {
   }
 });
 
+document.querySelectorAll('.chip-btn').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const sample = chip.getAttribute('data-sample') || '';
+    transcriptInput.value = sample;
+    liveTranscript.textContent = sample;
+    transcriptInput.focus();
+  });
+});
+
 extractBtn.addEventListener('click', () => {
   handleTranscript(transcriptInput.value);
 });
+
+for (const id of FIELD_IDS) {
+  document.getElementById(id).addEventListener('input', updateProgress);
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -192,12 +238,14 @@ form.addEventListener('submit', (event) => {
   }
 
   clearFieldErrors();
+  updateProgress();
   setStatus('Form submitted successfully. Thank you!');
   speak('Form submitted successfully. Thank you!', getSelectedLang());
 });
 
 form.addEventListener('reset', () => {
   clearFieldErrors();
+  setTimeout(updateProgress, 0);
   setStatus('Form cleared.');
 });
 
@@ -206,5 +254,6 @@ emailInput.addEventListener('blur', () => {
   const normalized = normalizeSpokenEmail(emailInput.value);
   if (normalized) {
     emailInput.value = normalized;
+    updateProgress();
   }
 });
